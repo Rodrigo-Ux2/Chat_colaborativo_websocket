@@ -9,23 +9,30 @@ import type { User } from '@prisma/client';
 
 export const authRouter = Router();
 
-authRouter.get(
-  '/google',
-  passport.authenticate('google', { scope: ['email', 'profile'], session: false }),
-);
+const googleConfigured = !!(env.GOOGLE_CLIENT_ID && env.GOOGLE_CLIENT_SECRET);
 
-authRouter.get(
-  '/google/callback',
+authRouter.get('/google', (req, res, next) => {
+  if (!googleConfigured) {
+    res.status(501).json({ error: { code: 'NOT_CONFIGURED', message: 'Google OAuth is not configured' } });
+    return;
+  }
+  passport.authenticate('google', { scope: ['email', 'profile'], session: false })(req, res, next);
+});
+
+authRouter.get('/google/callback', (req, res, next) => {
+  if (!googleConfigured) {
+    res.redirect(`${env.FRONTEND_URL}/login?error=oauth_failed`);
+    return;
+  }
   passport.authenticate('google', {
     session: false,
     failureRedirect: `${env.FRONTEND_URL}/login?error=oauth_failed`,
-  }),
-  (req, res) => {
-    const u = req.user as User;
-    const token = signToken({ id: u.id, displayName: u.displayName, isGuest: false });
-    res.redirect(`${env.FRONTEND_URL}/chat?token=${token}`);
-  },
-);
+  })(req, res, next);
+}, (req, res) => {
+  const u = req.user as User;
+  const token = signToken({ id: u.id, displayName: u.displayName, isGuest: false });
+  res.redirect(`${env.FRONTEND_URL}/chat?token=${token}`);
+});
 
 authRouter.post('/guest', async (_req, res) => {
   try {

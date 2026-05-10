@@ -15,7 +15,21 @@ async function main() {
     update: {},
   });
 
-  console.log(`Seeded rooms: ${lobby.name} (public), ${general.name} (private)`);
+  const trabajo = await prisma.room.upsert({
+    where: { name: 'trabajo' },
+    create: { name: 'trabajo', isPublic: false },
+    update: {},
+  });
+
+  const soporte = await prisma.room.upsert({
+    where: { name: 'soporte tecnico' },
+    create: { name: 'soporte tecnico', isPublic: true },
+    update: {},
+  });
+
+  console.log(
+    `Seeded rooms: ${lobby.name} (public), ${general.name} (private), ${trabajo.name} (private), ${soporte.name} (public)`,
+  );
 }
 
 main()
