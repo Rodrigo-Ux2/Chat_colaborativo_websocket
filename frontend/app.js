@@ -60,7 +60,7 @@ function init() {
   // Redirección OAuth exitosa: /chat?token=<JWT>
   const urlToken = params.get('token');
   if (urlToken) {
-    localStorage.setItem(TOKEN_KEY, urlToken);
+    sessionStorage.setItem(TOKEN_KEY, urlToken);
     window.history.replaceState({}, '', window.location.pathname);
   }
 
@@ -70,7 +70,7 @@ function init() {
     window.history.replaceState({}, '', window.location.pathname);
   }
 
-  const savedToken = localStorage.getItem(TOKEN_KEY);
+  const savedToken = sessionStorage.getItem(TOKEN_KEY);
   if (savedToken) {
     state.token = savedToken;
     showChatView();
@@ -116,7 +116,7 @@ async function loginAsGuest() {
 
     const data = await res.json();
     state.token = data.token;
-    localStorage.setItem(TOKEN_KEY, data.token);
+    sessionStorage.setItem(TOKEN_KEY, data.token);
     showChatView();
     connectWS(data.token);
 
@@ -144,7 +144,7 @@ function logout() {
     state.ws.close();
     state.ws = null;
   }
-  localStorage.removeItem(TOKEN_KEY);
+  sessionStorage.removeItem(TOKEN_KEY);
   Object.assign(state, {
     token: null, user: null, rooms: [],
     currentRoomId: null, ws: null, oldestMsgDate: null,
